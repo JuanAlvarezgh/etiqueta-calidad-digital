@@ -1,0 +1,664 @@
+% =====================================================================
+% Plantilla IEEE - Universidad de San Buenaventura Colombia
+% Estructura reordenada según "Plantilla Proyecto Desarrollo"
+% Basada en: Plantilla_IEEE_TesisUSBCo_2022_v_6.docx (reordenada)
+% Formato: informe a una columna, tamaño carta (Letter), igual a la
+%          plantilla Word: Times New Roman, márgenes ~2.5cm, títulos
+%          centrados en versalitas (I., II., III...), subtítulos en
+%          cursiva alineados a la izquierda (A., B., C...).
+% =====================================================================
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[letterpaper,margin=2.5cm]{geometry}
+\usepackage{mathptmx}                % fuente tipo Times New Roman
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tocloft}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{indentfirst}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+% ---------------------------------------------------------------------
+% Numeración de secciones igual a la plantilla Word: I., II., III...
+% (centrado, negrita, versalitas) y subsecciones A., B., C...
+% (izquierda, cursiva, sin negrita)
+% ---------------------------------------------------------------------
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+
+\titleformat{\section}
+  {\centering\normalfont\bfseries}
+  {\thesection.}{0.6em}{\MakeUppercase}
+\titleformat{\subsection}
+  {\normalfont\itshape}
+  {\thesubsection.}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\titlespacing*{\subsection}{0pt}{12pt}{6pt}
+
+% Ancho de numeración en la Tabla de contenido, suficiente para "XIII."
+\cftsetindents{section}{0em}{2.8em}
+\cftsetindents{subsection}{1.5em}{3.3em}
+
+% Encabezado de página (igual a la plantilla Word: título + número)
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Trazabilidad digital de la etiqueta de garantía de calidad}}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parindent}{0.5in}
+
+% Tablas en números romanos y figuras como «Fig.», igual que la versión Word
+\renewcommand{\thetable}{\Roman{table}}
+\captionsetup[table]{name=TABLA,labelsep=newline,textfont=sc,justification=centering}
+\captionsetup[figure]{name=Fig.,labelsep=period}
+\setlength{\headheight}{15pt}
+
+\begin{document}
+
+% =====================================================================
+% PORTADA
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{2cm}
+{\LARGE\bfseries Sistema de trazabilidad digital para la etiqueta de garantía de calidad en una línea de ensamble automotriz mediante tarjetas reutilizables QR y NFC}
+
+\vspace{1.5cm}
+{\large Juan Carlos Álvarez Arias, Luisa María Giraldo Berrío y Eva María Espitia Velásquez}
+
+\vspace{1cm}
+Trabajo de Grado presentado para optar al título de\\{}
+Ingeniero de Datos y Software
+
+\vspace{0.8cm}
+Asesor: Andrés Felipe Hernández Marulanda
+
+\vspace{2cm}
+\textbf{Universidad de San Buenaventura Colombia}\\{}
+Facultad de Ingenierías -- Ingeniería de Datos y Software\\{}
+Medellín, Colombia -- 2026
+\end{center}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+\listoftables
+\newpage
+\listoffigures
+\newpage
+
+\setcounter{page}{1}
+
+
+\setcounter{page}{1}
+
+% =====================================================================
+\section{Resumen}
+La etiqueta de garantía de calidad es el documento en papel que acompaña a cada vehículo en una planta de ensamble automotriz y en el que se registran los defectos detectados, los sellos de quienes los recuperan y validan y los vistos buenos de cada etapa. Su digitalización ocurre al día siguiente, mediante un servicio externo de escaneo, lo que retrasa la información de calidad y debilita su trazabilidad. Este trabajo tuvo como objetivo desarrollar un sistema de información web y móvil que reemplace la hoja por una tarjeta reutilizable con código QR y chip NFC, de modo que cada evento se registre en el puesto donde ocurre. Se siguió un enfoque de investigación aplicada con metodología de ciencia del diseño, en cinco fases: levantamiento del proceso, diseño, construcción, despliegue y validación. El resultado es un sistema en producción en Azure, compuesto por una API en .NET 10, una aplicación web progresiva y una aplicación Android, con reglas de negocio que impiden avanzar un vehículo con defectos abiertos, una huella SHA-256 que permite verificar la integridad de la hoja certificada, operación sin conexión y un tablero analítico con alertas basadas en la distribución de Poisson. La validación incluyó 264 pruebas automatizadas, pruebas de carga y una demostración en vivo. Se concluye que el registro en el origen reduce la latencia del dato de calidad de cerca de un día a menos de un segundo, con una inversión estimada que se recupera en menos de cuatro meses.
+
+\textit{Palabras clave} --- Trazabilidad, gestión de la calidad, industria 4.0, NFC, aplicación web progresiva, control estadístico de procesos.
+
+
+% =====================================================================
+\section{Abstract}
+The quality warranty label is the paper document that travels with every vehicle in an automotive assembly plant; it records the defects found, the stamps of the people who repair and validate them, and the approval of each stage. The sheet is digitized the following day by an external scanning service, which delays quality information and weakens its traceability. This project aimed to develop a web and mobile information system that replaces the sheet with a reusable card carrying a QR code and an NFC chip, so that every event is recorded at the workstation where it happens. An applied research approach based on design science was followed in five phases: process survey, design, construction, deployment and validation. The result is a system running in production on Microsoft Azure, made up of a .NET 10 API, a progressive web application and an Android application. It enforces business rules that prevent a vehicle from moving forward with open defects, computes a SHA-256 fingerprint to verify the integrity of the certified sheet, works offline and offers an analytical dashboard with Poisson-based alerts. Validation included 264 automated tests, load tests with 600 requests and no errors, and a live demonstration with external users. The study concludes that recording data at the source reduces the latency of quality data from about one day to less than one second, with an estimated investment that pays back in under four months.
+
+\textit{Keywords} --- Traceability, quality management, Industry 4.0, NFC, progressive web application, statistical process control.
+
+
+% =====================================================================
+\section{Método de Revisión de Literatura}
+La revisión de literatura se realizó con el propósito de sustentar tres frentes del proyecto: el marco conceptual de la trazabilidad y la calidad en manufactura, los antecedentes de sistemas de identificación automática en la industria automotriz y los fundamentos técnicos de las decisiones de diseño (métodos estadísticos de monitoreo, arquitecturas web móviles con operación sin conexión e integridad de registros). Se siguió un procedimiento de cuatro pasos.
+
+\begin{enumerate}
+    \item \textbf{Definición de preguntas guía:} ¿qué tecnologías se han usado para la trazabilidad de unidades en líneas de ensamble?, ¿qué métodos estadísticos son adecuados para vigilar conteos de defectos? y ¿qué patrones de arquitectura permiten registrar datos en planta cuando la red es intermitente?
+    \item \textbf{Construcción de cadenas de búsqueda:} se combinaron términos en inglés con operadores booleanos, por ejemplo (``traceability'' AND ``automotive'' AND (``RFID'' OR ``NFC'' OR ``Data Matrix'')), (``Poisson'' AND (``CUSUM'' OR ``EWMA'') AND ``defect counts'') y (``progressive web app'' OR ``local-first'') AND (``offline'' OR ``synchronization'').
+    \item \textbf{Consulta de fuentes:} Google Académico como buscador general y, a partir de sus resultados, las bases editoriales de Elsevier (ScienceDirect), Taylor \& Francis, ACM Digital Library, SciTePress y Sciendo, además de los repositorios institucionales que alojan versiones de acceso abierto. Para el marco normativo se consultaron directamente los textos de ISO, NIST, ISA y la legislación colombiana.
+    \item \textbf{Selección:} se incluyeron artículos de revista, actas de congreso, libros de referencia y normas que abordaran de forma directa alguno de los tres frentes y que tuvieran identificador persistente (DOI) o editor reconocido. Se excluyeron blogs, material comercial de proveedores y documentos sin autoría verificable.
+\end{enumerate}
+
+Como resultado se seleccionaron 26 documentos: cinco sobre industria 4.0, calidad 4.0 y trazabilidad automotriz, cinco sobre control estadístico de procesos, seis sobre ingeniería de software y arquitectura, uno sobre bitácoras de auditoría seguras y nueve entre normas técnicas y leyes aplicables. La Tabla~\ref{tab:revision} resume la distribución de las fuentes por frente temático.
+
+\begin{table}[htbp]
+\caption{Fuentes seleccionadas por frente temático}
+\label{tab:revision}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.479\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.359\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.132\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Frente temático} & \textbf{Tipo de fuente} & \textbf{Cantidad} \\
+\midrule
+Industria 4.0, calidad 4.0 y trazabilidad & Artículos de revista e informe técnico & 5 \\
+Control estadístico de procesos & Libro y artículos de revista & 5 \\
+Ingeniería de software y arquitectura & Libros, tesis y actas de congreso & 6 \\
+Identificación automática e integridad & Normas ISO/IEC y NIST, artículo de revista & 4 \\
+Interfaces industriales y calidad & Normas ISA, ISO e IATF & 3 \\
+Marco legal colombiano & Leyes de la República & 3 \\
+\midrule
+\textbf{Total} &  & \textbf{26} \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: elaboración propia a partir del proceso de búsqueda descrito.\par}
+\end{table}
+
+
+% =====================================================================
+\section{Marco Conceptual del Proyecto}
+\subsection{Trazabilidad en manufactura}
+La trazabilidad es la capacidad de reconstruir la historia de una unidad producida: qué operaciones se le hicieron, quién las ejecutó, cuándo y con qué resultado. En la industria automotriz es un requisito del sistema de gestión de la calidad, pues la norma IATF 16949 exige identificar el producto y conservar los registros que demuestran su conformidad \cite{iatf16949}, y la ISO 9001 pide controlar la información documentada que evidencia el cumplimiento de los requisitos \cite{iso9001}. La trazabilidad tiene dos dimensiones: hacia atrás, para investigar el origen de un defecto reportado por un cliente, y hacia adelante, para contener las unidades afectadas por una desviación del proceso. Su utilidad depende de la completitud y de la oportunidad del dato: un registro que llega un día después sirve para auditar, pero no para reaccionar durante el turno.
+
+\subsection{Industria 4.0 y calidad 4.0}
+El término industria 4.0 describe la integración de sistemas ciberfísicos, conectividad y análisis de datos en la manufactura, de modo que los objetos físicos tengan una representación digital que se actualiza durante el proceso \cite{kagermann2013}. Lu identifica la interoperabilidad y la integración de la información como los problemas centrales de esta transición \cite{lu2017}. En el campo de la calidad, Zonnenshain y Kenett proponen el concepto de calidad 4.0, que desplaza el foco de la inspección hacia la calidad basada en datos, el monitoreo continuo y la integración de la información de calidad con la operación \cite{zonnenshain2020}. El presente proyecto se inscribe en esa línea: no automatiza la inspección, sino que convierte en dato estructurado lo que hoy se anota a mano.
+
+\subsection{Identificación automática: QR y NFC}
+La identificación automática permite asociar una unidad física con su registro digital sin digitación. El código QR es una simbología bidimensional normalizada por la ISO/IEC 18004, legible por cualquier cámara y tolerante a daños parciales gracias a su corrección de errores \cite{iso18004}. La comunicación de campo cercano (NFC) opera a 13,56 MHz sobre la norma de tarjetas de proximidad ISO/IEC 14443 y permite leer un chip pasivo, sin batería, a pocos centímetros \cite{iso14443}. Cada chip posee un identificador único de fábrica (UID). La combinación de ambas tecnologías en un mismo soporte ofrece redundancia: el QR funciona en cualquier teléfono y en lectores 2D de escritorio, y el NFC agiliza la lectura donde el teléfono la soporta.
+
+\subsection{Control estadístico de procesos para conteos}
+El control estadístico de procesos distingue la variación por causas comunes de la variación por causas asignables mediante gráficos de control \cite{montgomery2019}. Cuando la variable es un conteo de defectos por unidad o por intervalo, el modelo de referencia es la distribución de Poisson, cuya probabilidad acumulada permite estimar qué tan raro sería observar un valor si el proceso no hubiera cambiado. Para detectar cambios pequeños y sostenidos, la suma acumulada (CUSUM) de Page \cite{page1954}, adaptada a conteos por Lucas \cite{lucas1985}, y el promedio móvil ponderado exponencialmente (EWMA) de Roberts \cite{roberts1959}, en su versión de Poisson \cite{borror1998}, son más sensibles que el gráfico de Shewhart. Un aspecto práctico relevante es el control de falsas alarmas cuando se vigilan simultáneamente muchas combinaciones de pieza y problema.
+
+\subsection{Aplicaciones web progresivas y operación sin conexión}
+Una aplicación web progresiva (PWA) es una aplicación web que, mediante un service worker y un manifiesto, puede instalarse en el dispositivo, funcionar con conectividad limitada y comportarse de forma similar a una aplicación nativa; Biørn-Hansen et al. la plantean como una vía para unificar el desarrollo multiplataforma \cite{biorn2017}. El paradigma local-first, descrito por Kleppmann et al., propone que el dispositivo conserve la información y la sincronice con el servidor cuando la red esté disponible \cite{kleppmann2019}. En una planta, donde la cobertura inalámbrica no es uniforme, este principio evita que un corte de red detenga el registro.
+
+\subsection{Integridad de registros y valor probatorio}
+Un registro electrónico de calidad debe poder demostrar que no fue alterado después de su firma. Las funciones hash criptográficas, como SHA-256, producen un resumen de longitud fija en el que cualquier cambio del contenido produce un resultado distinto \cite{fips180}. Schneier y Kelsey mostraron cómo estos resúmenes permiten construir bitácoras de auditoría en las que la manipulación es detectable \cite{schneier1999}. En Colombia, la Ley 527 de 1999 reconoce valor jurídico a los mensajes de datos cuya integridad pueda verificarse \cite{ley527}, la Ley 962 de 2005 autoriza conservar documentos en medios técnicos que garanticen su reproducción exacta \cite{ley962} y la Ley 1581 de 2012 regula el tratamiento de los datos personales de quienes firman los registros \cite{ley1581}.
+
+\subsection{Diseño guiado por el dominio}
+El diseño guiado por el dominio (DDD) organiza el software alrededor del lenguaje y las reglas del negocio, agrupando entidades en agregados que garantizan sus invariantes \cite{evans2003}. Para este proyecto implicó modelar el vehículo como raíz de un agregado que contiene sus defectos, sellos y vistos buenos, y usar en el código los mismos términos de la planta (base, cabina, Vo. Bo., recuperador, pagador). El desarrollo guiado por pruebas complementa este enfoque al expresar cada regla como un caso verificable \cite{beck2002}.
+
+
+% =====================================================================
+\section{Marco Referencial del Proyecto / Antecedentes}
+\subsection{Antecedentes}
+Los antecedentes revisados muestran que la trazabilidad automotriz se ha abordado principalmente desde la identificación de componentes y la captura de datos de máquina, y en menor medida desde el registro de la inspección humana, que es el problema de este proyecto.
+
+\subsection{Monitoreo y trazabilidad de cigüeñales con RFID}
+Segura-Velandia et al. evaluaron la viabilidad de etiquetar cigüeñales con RFID en una planta de motores del Reino Unido, mediante pernos con la etiqueta embebida y antenas montadas sobre un pórtico de la línea \cite{segura2016}. El estudio concluye que la identificación automática permite seguir cada componente sin intervención del operario y analiza las implicaciones económicas de su adopción. Su aporte a este trabajo es doble: confirma la pertinencia de un identificador físico reutilizable que acompaña a la unidad y muestra que el entorno metálico de la línea condiciona la tecnología de radiofrecuencia, razón por la que aquí se combinó NFC con QR como respaldo.
+
+\subsection{Adquisición de datos y monitoreo en tiempo real para la trazabilidad automotriz}
+Sujová, Vysloužilová y Lesiak proponen un marco que integra RFID y códigos Data Matrix con puntos definidos de captura de datos para monitorear el proceso y asegurar la trazabilidad en la producción multivariante; lo validaron en una línea de amortiguadores con 30 unidades consecutivas \cite{sujova2026}. El trabajo coincide con este proyecto en la idea de definir puntos de captura a lo largo de la línea y en la exigencia de interoperabilidad entre capas de información. Se diferencia en que su captura es mayoritariamente automática, mientras que aquí el dato nace de la inspección visual de personas, lo que obliga a diseñar la interacción para que registrar sea más rápido que escribir.
+
+\subsection{Calidad 4.0 como marco de evolución de la disciplina}
+Zonnenshain y Kenett plantean nueve direcciones para la calidad en la cuarta revolución industrial, entre ellas la calidad basada en datos, el monitoreo de la salud del proceso y la calidad de la información \cite{zonnenshain2020}. El tablero de supervisión de este proyecto responde a esas direcciones: transforma los registros de defectos en indicadores comparados con lo normal del turno y en alertas que distinguen la variación esperada de un cambio real.
+
+\subsection{Monitoreo estadístico de conteos}
+La literatura de control estadístico ofrece un cuerpo maduro para vigilar conteos. Montgomery sistematiza los gráficos de atributos y su diseño \cite{montgomery2019}; Lucas estudia el desempeño de la CUSUM para datos contados \cite{lucas1985} y Borror, Champ y Rigdon proponen el EWMA de Poisson \cite{borror1998}. De estos trabajos se adoptó la regla de alarma basada en la probabilidad de Poisson y se dejó documentada la evolución hacia CUSUM o EWMA como trabajo futuro, pues requieren un histórico real de la planta para calibrar sus parámetros.
+
+\subsection{Síntesis de los antecedentes}
+La Tabla~\ref{tab:antecedentes} contrasta los antecedentes con la propuesta. Ninguno de los trabajos revisados aborda la digitalización del documento de inspección humana con sus reglas de doble firma, que es el vacío que atiende este proyecto.
+
+\begin{table}[htbp]
+\caption{Comparación de antecedentes con la propuesta}
+\label{tab:antecedentes}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.248\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.213\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.213\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.296\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Trabajo} & \textbf{Identificación} & \textbf{Origen del dato} & \textbf{Relación con este proyecto} \\
+\midrule
+Segura-Velandia et al. \cite{segura2016} & RFID embebido en el componente & Lectura automática en la línea & Identificador físico que acompaña a la unidad \\
+Sujová et al. \cite{sujova2026} & RFID y Data Matrix & Sensores y puntos de captura & Puntos de captura definidos a lo largo de la línea \\
+Zonnenshain y Kenett \cite{zonnenshain2020} & No aplica & Marco conceptual & Calidad basada en datos y monitoreo continuo \\
+Este proyecto & Tarjeta reutilizable QR y NFC & Inspección humana en el puesto & Doble sello, Vo. Bo. bloqueado y huella de integridad \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: elaboración propia.\par}
+\end{table}
+
+
+% =====================================================================
+\section{Problema del Proyecto}
+\subsection{Descripción del Problema}
+En la planta de ensamble estudiada, cada vehículo recorre las bases de Soldadura, Pintura y Ensamble, seis controles finales en serie y la zona de puesta a disposición comercial (MADC). A lo largo de ese recorrido lo acompaña una hoja de papel, la etiqueta de garantía de calidad, que elabora un proveedor externo. En ella los inspectores anotan los defectos sobre un dibujo de la carrocería, el recuperador estampa un sello redondo cuando corrige el defecto y el inspector lo valida con un sello cuadrado con la leyenda <<OK>> y sus iniciales. Al final, un pagador de calidad certifica el vehículo. La hoja se escanea al día siguiente mediante un servicio contratado y se archiva en carpetas físicas como evidencia para garantía.
+
+Este esquema presenta cuatro deficiencias. Primera, la información de calidad llega al sistema con cerca de un día de retraso, por lo que no sirve para reaccionar durante el turno. Segunda, los sellos no registran la hora ni impiden que una misma persona recupere y valide, y nada bloquea físicamente que una base dé su visto bueno con un defecto abierto. Tercera, la consulta de garantía depende de localizar una hoja en el archivo. Cuarta, el proceso tiene un costo recurrente en papel, en elaboración de la hoja y en el servicio de escaneo. La empresa formuló el reto en estos términos: cómo realizar el escaneo de las etiquetas de garantía en tiempo real en el punto de notificación final de la línea.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/f1_proceso.png}
+\caption{Proceso actual de la etiqueta en papel frente al proceso propuesto}
+\label{fig:proceso}
+{\footnotesize Nota: elaboración propia a partir del levantamiento del proceso.\par}
+\end{figure}
+
+\subsection{Pregunta de Investigación}
+¿En qué medida un sistema de información web y móvil, basado en una tarjeta reutilizable con QR y NFC y en el registro de cada evento en el puesto donde ocurre, permite disponer en tiempo real de la información de la etiqueta de garantía de calidad, con integridad verificable, sin aumentar la carga operativa de la línea y a un costo inferior al beneficio esperado por la empresa?
+
+\subsection{Justificación del problema}
+El problema es significativo por su efecto sobre tres actores. Para la producción, conocer un defecto repetido a los treinta minutos y no al día siguiente permite corregir la causa antes de que afecte a decenas de vehículos. Para el área de garantía, una consulta por número de identificación vehicular (VIN) que devuelve en segundos la historia completa reemplaza la búsqueda en el archivo físico. Para la organización, eliminar el papel y el servicio de escaneo reduce costos que la propia empresa estimó en una ganancia esperada de 34 millones de pesos al año.
+
+Desde la formación profesional, el proyecto integra las dos dimensiones del programa de Ingeniería de Datos y Software: la construcción de un sistema transaccional confiable, con reglas de negocio, pruebas y despliegue en la nube, y la explotación analítica de los datos que ese sistema genera. Su aporte técnico es un modelo replicable para digitalizar documentos de inspección con doble firma, aplicable a otras plantas y sectores manufactureros.
+
+En síntesis, la solución que se justifica tiene tres rasgos. Registra el dato en el origen, sin digitación y con la misma lógica de sellos y recuadros que ya conoce el personal; garantiza integridad verificable, operación sin conexión, tiempo real entre dispositivos y soporte multilingüe; y se estructura en una tarjeta física reutilizable, una aplicación por rol y un tablero analítico sobre una única base de datos.
+
+\subsection{Hipótesis}
+Si la hoja de papel se sustituye por una tarjeta reutilizable que identifica al vehículo y cada evento de calidad se registra en el puesto donde ocurre, entonces el tiempo entre la detección de un defecto y su disponibilidad en el sistema se reduce de horas a segundos, las reglas de control del documento (doble sello, visto bueno condicionado y firma final) se cumplen por diseño y no por disciplina, y la inversión requerida es menor que el beneficio anual esperado. Las variables que se contrastan son la latencia del dato, el cumplimiento de las reglas, el desempeño bajo carga y el costo frente al beneficio.
+
+
+% =====================================================================
+\section{Objetivos del Proyecto}
+\subsection{Objetivo General}
+Desarrollar un sistema de información web y móvil que digitalice la etiqueta de garantía de calidad de una línea de ensamble automotriz, mediante tarjetas reutilizables con QR y NFC, para registrar en tiempo real los defectos, sellos, vistos buenos y la certificación de cada vehículo, con integridad verificable y analítica para la supervisión.
+
+\subsection{Objetivos Específicos}
+\begin{enumerate}
+    \item Caracterizar el proceso actual de la etiqueta de garantía de calidad, sus recuadros, roles y reglas, para establecer los requisitos del sistema.
+    \item Diseñar la arquitectura y el modelo de dominio del sistema, de modo que las reglas del documento se garanticen en el software y que la solución opere en celulares, computadores de puesto y sin conexión.
+    \item Implementar y desplegar en la nube el sistema, con sus aplicaciones por rol, la tarjeta física programada, la consulta de garantía y el tablero analítico de supervisión.
+    \item Validar el sistema mediante pruebas automatizadas, pruebas de carga, una demostración en vivo con usuarios y una evaluación económica frente al beneficio esperado.
+\end{enumerate}
+
+
+% =====================================================================
+\section{Metodología de Desarrollo del Proyecto}
+\subsection{Descripción de la metodología de desarrollo del proyecto}
+El proyecto se enmarca en la investigación aplicada con enfoque mixto. El componente cualitativo correspondió al levantamiento del proceso mediante entrevistas, observación de la hoja física y validación de supuestos con personal de la planta; el componente cuantitativo, a la medición del desempeño, del cumplimiento de reglas y del costo. Como marco metodológico se adoptó la ciencia del diseño en sistemas de información, que concibe el artefacto como resultado de investigación y exige evaluarlo con rigor frente al problema que lo motiva \cite{hevner2004}. Dentro de ese marco, el desarrollo siguió un ciclo iterativo e incremental en cinco fases, cada una con productos de trabajo verificables, como se resume en la Tabla~\ref{tab:fases}.
+
+\begin{table}[htbp]
+\caption{Fases, actividades y productos de la metodología}
+\label{tab:fases}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.166\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.357\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.345\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.102\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Fase} & \textbf{Actividades principales} & \textbf{Productos de trabajo} & \textbf{Objetivo} \\
+\midrule
+1. Levantamiento & Visita a planta, análisis de la hoja recuadro por recuadro, entrevistas, cuestionario de 36 preguntas & Inventario de recuadros y roles, ciclo del vehículo en 9 pasos, maqueta navegable de 11 roles & OE1 \\
+2. Diseño & Selección de tecnologías por criterios, modelo de dominio, reglas de negocio, guía visual, estimación de costos & Documento de diseño de 16 secciones, arquitectura, presupuesto & OE2 \\
+3. Construcción & Desarrollo guiado por pruebas del dominio, persistencia, API, aplicación por rol, tablero, garantía y modo sin conexión & Código fuente versionado con 55 confirmaciones, pruebas automatizadas & OE3 \\
+4. Despliegue & Aprovisionamiento en Azure, dominio y certificado, aplicación Android, programación de tarjetas NFC & Sistema en producción, 10 tarjetas físicas programadas & OE3 \\
+5. Validación & Pruebas de carga, auditoría exploratoria por rol, corrección de hallazgos, demostración en vivo, análisis económico & Informe de hallazgos, mediciones, evaluación económica & OE4 \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: elaboración propia.\par}
+\end{table}
+
+Las decisiones tecnológicas se tomaron con tres criterios explícitos: rapidez de respuesta, prevención de errores en tiempo de compilación y disponibilidad de componentes de interfaz. Se privilegió software de código abierto, requisito planteado por la empresa, y se evitaron bibliotecas que cambiaron a licencias de pago. Las reglas del documento se implementaron primero como pruebas y luego como código, siguiendo el ciclo de desarrollo guiado por pruebas \cite{beck2002}. Ante la confidencialidad de la información de la planta, todos los datos usados en desarrollo y demostración son sintéticos, calibrados con un secuencial real de 181 vehículos y con la mezcla de modelos publicada para la planta.
+
+\subsection{Cronograma}
+El proyecto se ejecutó entre septiembre y noviembre de 2026, ajustado al calendario del programa de innovación abierta en el que se planteó el reto. La Tabla~\ref{tab:cronograma} presenta las fechas de cada fase y los hitos alcanzados. Los recursos empleados fueron el equipo de tres estudiantes, un computador portátil por integrante, una suscripción de Azure para estudiantes, un dominio propio y diez tarjetas NFC de tipo NTAG215 con su código QR impreso.
+
+\begin{table}[htbp]
+\caption{Cronograma de ejecución del proyecto}
+\label{tab:cronograma}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.174\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.149\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.497\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Fase} & \textbf{Inicio} & \textbf{Fin} & \textbf{Hitos} \\
+\midrule
+1. Levantamiento & 23 sep. 2026 & 30 sep. 2026 & Visita a planta; análisis de la hoja; respuestas del personal de planta \\
+2. Diseño & 23 sep. 2026 & 15 oct. 2026 & Selección de tecnologías (27 sep.); presentación de diseño (30 sep.); documento de contexto (15 oct.) \\
+3. Construcción & 17 oct. 2026 & 24 oct. 2026 & Dominio y API (17 oct.); garantía, tablero y modo sin red (17 oct.); aplicación Android (19 oct.) \\
+4. Despliegue & 21 oct. 2026 & 22 oct. 2026 & Sistema en Azure con dominio propio (21 oct.); tarjetas NFC programadas (22 oct.) \\
+5. Validación & 23 oct. 2026 & 18 nov. 2026 & Entrega del prototipo (23 oct.); auditoría por rol (13 nov.); correcciones (14 nov.); demostración en vivo (18 nov.) \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: fechas tomadas del historial de versiones del repositorio y de la bitácora del proyecto.\par}
+\end{table}
+
+
+% =====================================================================
+\section{Solución del Proyecto}
+Esta sección presenta los resultados organizados por objetivo específico. La solución obtenida es un sistema completo, en operación, cuyo código fuente consta de cuatro proyectos .NET y una aplicación web compilable para Android, con las dimensiones que se resumen en la Tabla~\ref{tab:tamano}.
+
+\begin{table}[htbp]
+\caption{Dimensión del código fuente por componente}
+\label{tab:tamano}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.242\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.364\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.121\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.242\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Componente} & \textbf{Responsabilidad} & \textbf{Archivos} & \textbf{Líneas} \\
+\midrule
+Etiqueta.Dominio & Reglas de la hoja y cálculos del tablero & 11 & 1.369 \\
+Etiqueta.Infraestructura & Persistencia, identidad, auditoría & 31 & 628 (más 11 migraciones) \\
+Etiqueta.Api & Servicios HTTP y tiempo real & 26 & 2.779 \\
+Etiqueta.Sembrador & Datos sintéticos y preparación de pruebas & 6 & 1.132 \\
+Aplicación web y Android & Pantallas por rol, escaneo, modo sin red & 74 & 10.202 \\
+Pruebas .NET & Dominio e integración con PostgreSQL & 20 & 3.419 \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: conteo sobre la rama principal del repositorio, sin archivos generados.\par}
+\end{table}
+
+\subsection{Objetivo 1: caracterización del proceso}
+El levantamiento partió del análisis de la hoja física, recuadro por recuadro. Se identificaron cuatro tipos de recuadro con comportamientos distintos: (1) defectos con visto bueno, en Soldadura, Pintura y Ensamble, los dos primeros sobre el dibujo de la carrocería; (2) visto bueno simple, en pista de prueba, guaje, PESD y MADC; (3) evidencia sin visto bueno, donde se pegan tiquetes de máquina, como PEV, alineación y banco de rodaje; y (4) la ficha de validación de retoques de MADC, con sus sellos y la firma final del pagador. Con esta tipología se reconstruyó el ciclo del vehículo en nueve pasos, que se muestra en la Fig.~\ref{fig:recorrido}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/f3_recorrido.png}
+\caption{Recorrido del vehículo y de la tarjeta a través de la línea}
+\label{fig:recorrido}
+{\footnotesize Nota: elaboración propia con base en el proceso descrito por el personal de la planta.\par}
+\end{figure}
+
+Las entrevistas aportaron reglas que no son visibles en la hoja: la inspección ocurre en tres puntos en Soldadura, dos en Pintura y siete en Ensamble; todo defecto recuperado lleva los dos sellos y cada persona tiene un solo sello; la hoja se retira antes de la cataforesis y vuelve al vehículo en la inspección de Pintura; y los controles finales se ejecutan en serie. Se definieron nueve roles, cada uno con su sello y sus permisos, que se presentan en la Tabla~\ref{tab:roles}.
+
+\begin{table}[htbp]
+\caption{Roles del sistema y su función en la etiqueta}
+\label{tab:roles}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.218\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.509\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.242\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Rol} & \textbf{Función en el proceso} & \textbf{Sello o firma} \\
+\midrule
+Preparador (base rodante) & Cuelga la tarjeta y la asocia al siguiente vehículo del secuencial & Vo. Bo. de identificación \\
+Operario & Reporta lo que ve en su puesto tocando la pieza y el problema & Reporte por confirmar \\
+Inspector & Registra y confirma defectos, valida recuperaciones y da el Vo. Bo. de su base & Sello cuadrado <<OK + iniciales>> \\
+Recuperador & Corrige el defecto y lo marca como recuperado & Sello redondo del puesto \\
+Control final & Registra el resultado de cada prueba en serie (PEV, alineación, rodaje, pista, guaje, PESD, vigilancia) & OK o NOK con anomalía \\
+Pagador final & Certifica el vehículo con su contraseña & Firma final \\
+Supervisor & Atiende llamados, anula o reabre defectos y consulta el tablero & Motivo registrado \\
+Garantía & Consulta la historia por VIN, cabina u orden & Solo lectura \\
+Administrador & Gestiona personas, sesiones y listas de calidad & No firma en la hoja \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: elaboración propia.\par}
+\end{table}
+
+Con esta caracterización se establecieron los requisitos funcionales, agrupados en cuatro módulos: ciclo de la tarjeta, registro y cierre de defectos, fin de línea y certificación, y consulta y análisis. Los requisitos no funcionales fueron respuesta en menos de un segundo, tolerancia a cortes breves de red, interfaz utilizable con guantes y sin escribir, soporte para cinco idiomas y conservación íntegra del registro.
+
+\subsection{Objetivo 2: arquitectura y modelo de dominio}
+La arquitectura sigue un estilo cliente-servidor de tres capas con comunicación REST sobre HTTPS \cite{fielding2000} y un canal de tiempo real por WebSocket. La Fig.~\ref{fig:arquitectura} presenta sus componentes. El servidor separa el dominio, que no depende de ninguna biblioteca externa, de la infraestructura de persistencia y de la capa de servicios, lo que permite probar las reglas sin base de datos.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/f2_arquitectura.png}
+\caption{Arquitectura del sistema desplegado}
+\label{fig:arquitectura}
+{\footnotesize Nota: elaboración propia.\par}
+\end{figure}
+
+\begin{table}[htbp]
+\caption{Tecnologías seleccionadas y justificación}
+\label{tab:stack}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.158\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.315\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.497\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Capa} & \textbf{Tecnología} & \textbf{Justificación} \\
+\midrule
+Servidor & C\# con .NET 10 y ASP.NET Core & Tipado estático, alto rendimiento y soporte de largo plazo \\
+Persistencia & PostgreSQL 17 con EF Core y Npgsql & Motor de código abierto, transaccional y administrado en la nube \\
+Identidad & ASP.NET Core Identity & Contraseñas con PBKDF2, bloqueo por intentos y sesiones revocables \\
+Tiempo real & SignalR & Difusión de cambios a todas las pantallas por WebSocket \\
+Cliente & React 19, TypeScript, Vite y Tailwind & Componentes tipados, compilación rápida y diseño adaptable \\
+Contrato & OpenAPI con tipos generados & El cliente se compila contra el contrato real del servidor \\
+Sin conexión & IndexedDB (Dexie) y Workbox & Cola local persistente y aplicación instalable \\
+Móvil & Capacitor 8 para Android & NFC nativo y cámara con la misma base de código web \\
+Nube & Azure App Service y PostgreSQL Flexible Server & Servicios administrados con respaldos automáticos \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: elaboración propia.\par}
+\end{table}
+
+El modelo de dominio, presentado en la Fig.~\ref{fig:dominio}, toma el vehículo como raíz del agregado \cite{evans2003}. Toda modificación de un defecto, un visto bueno o la certificación pasa por el vehículo, que conoce su ubicación, su tarjeta y los defectos abiertos, y por tanto puede garantizar las invariantes del documento. Cada transición de un defecto agrega un movimiento inmutable con la persona, el sello y la hora, de modo que la historia nunca se sobrescribe.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/f5_dominio.png}
+\caption{Modelo de dominio simplificado}
+\label{fig:dominio}
+{\footnotesize Nota: elaboración propia a partir del código del proyecto.\par}
+\end{figure}
+
+El ciclo de vida del defecto, en la Fig.~\ref{fig:estados}, reproduce la lógica de los dos sellos. Un reporte del operario queda por confirmar hasta que el inspector lo acepta; el recuperador lo marca como recuperado con su sello y otra persona, el inspector, lo valida. Mientras un defecto esté reportado, pendiente o recuperado, se considera abierto y bloquea el visto bueno de su base y la certificación.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/f4_estados.png}
+\caption{Estados del defecto y transiciones permitidas}
+\label{fig:estados}
+{\footnotesize Nota: elaboración propia.\par}
+\end{figure}
+
+Las reglas de negocio implementadas en el dominio se resumen en la Tabla~\ref{tab:reglas}. Su característica común es que el sistema las hace cumplir, en lugar de depender de la disciplina de quien diligencia la hoja.
+
+\begin{table}[htbp]
+\caption{Reglas de negocio garantizadas por el dominio}
+\label{tab:reglas}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.255\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.715\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Regla} & \textbf{Comportamiento en el sistema} \\
+\midrule
+Quien recupera no valida & El sello de validación se rechaza si lo intenta la misma persona que recuperó \\
+Vo. Bo. condicionado & Ninguna base da su visto bueno con defectos abiertos; Pintura exige confirmar el chasís \\
+Escaneo reciente & Para sellar hay que haber leído la tarjeta en los últimos 30 minutos, lo que impide cerrar en lote \\
+Corrección acotada & Un sello de recuperación puede deshacerse solo dentro de 60 segundos y solo por quien lo puso \\
+NOK con anomalía & Un control final en NOK exige la anomalía y crea un pendiente en MADC por sistema \\
+Certificación completa & Exige los 14 vistos buenos, cero pendientes, el chequeo de entrega y la contraseña del pagador \\
+Tarjeta única y original & Una tarjeta asignada no se reasigna; un chip con otro UID se rechaza como copia \\
+Sesión por turno & La sesión vence al terminar el turno A (5:00 a 13:55) o B (13:55 a 22:50) \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: elaboración propia a partir de las clases Carro, Defecto, Tarjeta y Reglas.\par}
+\end{table}
+
+Para la operación sin conexión se diseñó una cola local en IndexedDB, por usuario, que conserva cada acción con un identificador único y la hora del dispositivo. Al recuperar la red, la cola se envía en orden con una cabecera que la identifica como diferida; el servidor acepta la hora del dispositivo si cae dentro de las últimas doce horas y descarta los duplicados por su identificador \cite{kleppmann2019}. Lo que el servidor rechaza, por ejemplo porque otra persona cambió el defecto entretanto, se muestra con su motivo y la opción de descartarlo.
+
+\subsection{Objetivo 3: implementación y despliegue}
+La implementación se organizó en módulos de servicio que exponen 58 operaciones HTTP agrupadas por función: sesión, línea, carros, tarjetas, secuencial, tablero, garantía y administración. La interfaz se construyó como una sola aplicación web que se adapta al rol y al dispositivo, siguiendo los principios de la norma ANSI/ISA-101 para interfaces industriales: alto contraste, color reservado para estados y elementos de tamaño suficiente para operar con guantes \cite{isa101}. Las funciones principales por módulo se describen a continuación.
+
+\begin{itemize}
+    \item \textbf{Ciclo de la tarjeta:} el preparador lee la tarjeta y el sistema la asocia al siguiente vehículo del secuencial del día, cargado desde una hoja de cálculo con validación por fila; existe un modo manual para reprocesos. La tarjeta se lee por cámara, NFC, lector USB 2D o digitación, y se libera sola al certificar.
+    \item \textbf{Registro sin escribir:} el operario o el inspector toca la pieza en el dibujo de la carrocería y elige el problema de una lista administrada por calidad; la descripción libre es opcional y limitada a 300 caracteres.
+    \item \textbf{Sellos y vistos buenos:} cada sello muestra nombre y hora; en el celular, OK y NOK piden una confirmación breve para evitar firmas por un toque accidental.
+    \item \textbf{Fin de línea:} una cuenta por puesto de control final, ficha de validación de retoques en MADC con la regla de carga de batería según los días del vehículo en planta, y certificación con contraseña.
+    \item \textbf{Garantía:} búsqueda por VIN, cabina u orden de fabricación en cerca de 10 ms, línea de tiempo completa y hoja virtual imprimible en PDF.
+    \item \textbf{Llamados:} un botón en la aplicación avisa al supervisor y al inspector de la base con el vehículo y el problema.
+    \item \textbf{Administración:} personas con clave temporal de un solo uso, sesiones abiertas que pueden cerrarse a distancia y listas de calidad editables con traducción a los cinco idiomas.
+\end{itemize}
+
+La integridad de la hoja se resolvió con una huella criptográfica. Al certificar, el sistema construye un documento canónico con la cabecera, los defectos con su historia completa, los 14 vistos buenos, la ficha y la firma final, y calcula su resumen SHA-256 \cite{fips180}. Cuando garantía abre el vehículo, la huella se recalcula; si alguien modificó una sola fila en la base de datos, el resultado no coincide y la hoja se marca como alterada. Una prueba automatizada altera deliberadamente un registro y verifica que el cambio se detecta.
+
+El tablero del supervisor se organizó en tres partes: conteos del turno frente a lo normal, trazabilidad (defectos más frecuentes, puesto y modelo donde nacen y tiempo de espera por etapa) y predicción. Los cálculos son funciones puras del dominio, sin dependencia de la base de datos, lo que permitió probarlos de forma aislada. La Tabla~\ref{tab:alertas} describe los métodos empleados.
+
+\begin{table}[htbp]
+\caption{Métodos analíticos del tablero de supervisión}
+\label{tab:alertas}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.242\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.728\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Indicador} & \textbf{Método} \\
+\midrule
+Lo normal del turno & Promedio de los turnos anteriores del mismo tipo (A con A, B con B) a la misma hora \\
+Más de lo normal & Alarma si hoy es al menos el doble de lo normal, la diferencia es de 2 o más y P(X $\geq$ k) < 1 \% con X $\sim$ Poisson($\lambda$) \\
+Ajuste por mezcla & $\lambda$ se calcula con la tasa histórica por modelo y la cantidad de vehículos de cada modelo en el turno \\
+Repetición & El mismo problema en la misma pieza y base en 3 vehículos seguidos o 3 veces en 30 minutos \\
+Cierre en lote & Un mismo puesto pone 3 o más sellos en 10 minutos dentro de los últimos 15 minutos del turno \\
+Pronóstico del turno & Proyección al ritmo de la última hora, con un rango que se estrecha al avanzar el turno \\
+Riesgo por lote & Problemas que afectan a una versión y destino más que al resto de la planta, con prueba de Poisson \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: elaboración propia a partir de la clase Calculos del dominio. Los indicadores se refieren a puestos y modelos, nunca a personas.\par}
+\end{table}
+
+El sistema se desplegó en Microsoft Azure, región Canadá Central, con un App Service Linux de plan B1, que aloja la API y la aplicación web compiladas, y un servidor PostgreSQL Flexible de tipo B1ms con respaldos automáticos y restauración a un punto en el tiempo de hasta siete días. El dominio propio se gestiona en Cloudflare, que aporta DNS, certificado TLS y proxy. La aplicación Android se distribuye como archivo APK desde una página de descarga del mismo sistema, y en iPhone se usa la aplicación web instalada en la pantalla de inicio. Por último, se programaron diez tarjetas NTAG215: cada chip guarda la misma dirección de su QR impreso y el sistema registra el UID del chip, de manera que una copia con otro chip se rechaza.
+
+\subsection{Objetivo 4: validación}
+La validación combinó cuatro instrumentos: pruebas automatizadas, pruebas de desempeño, una auditoría exploratoria por rol con una demostración en vivo y una evaluación económica. La Tabla~\ref{tab:pruebas} resume las pruebas automatizadas, ejecutadas el 10 de diciembre de 2026 sobre la rama principal; las pruebas de integración usan un contenedor de PostgreSQL real.
+
+\begin{table}[htbp]
+\caption{Resultados de las pruebas automatizadas}
+\label{tab:pruebas}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.267\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.424\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.109\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.170\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Conjunto} & \textbf{Alcance} & \textbf{Pruebas} & \textbf{Resultado} \\
+\midrule
+Dominio (xUnit) & Reglas de la hoja, turnos, huella, cálculos del tablero & 160 & 160 correctas \\
+API e integración (xUnit y Testcontainers) & Servicios con PostgreSQL real, incluido un turno completo de 181 vehículos & 79 & 79 correctas \\
+Punta a punta (Playwright) & Recorrido en navegador de PC y celular, sin red, idiomas y administración & 25 & 25 correctas \\
+\midrule
+\textbf{Total} &  & \textbf{264} & \textbf{264 correctas} \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: las pruebas de punta a punta corresponden a la última corrida registrada, del 14 de noviembre de 2026.\par}
+\end{table}
+
+Las pruebas de desempeño se resumen en la Tabla~\ref{tab:desempeno}. La demanda estimada de la planta es de unas 12 lecturas por segundo en promedio, de modo que la capacidad medida la supera con amplitud. Adicionalmente, se generó con el mismo dominio una historia sintética de 60 días, con cerca de 14.600 vehículos, sin ninguna violación de reglas, en 45 segundos.
+
+\begin{table}[htbp]
+\caption{Resultados de las pruebas de desempeño}
+\label{tab:desempeno}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.279\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.327\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.364\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Prueba} & \textbf{Condición} & \textbf{Resultado} \\
+\midrule
+Carga contra el servidor en Azure & 600 peticiones a 32 por segundo & 600 de 600 correctas \\
+Capacidad de lectura & API de 1 núcleo y base de 1 CPU & 420 a 600 lecturas por segundo sin errores \\
+Tiempo real & 60 pantallas con 3 avisos por segundo & La última pantalla al día en unos 350 ms \\
+Consulta del tablero & Historia de 60 días en caché & Cerca de 50 ms por respuesta \\
+Búsqueda de garantía & Por VIN, cabina u orden & Cerca de 10 ms \\
+Sin conexión & API detenida durante el registro & Sello con la hora del celular y sin duplicados al reenviar \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: mediciones realizadas por el equipo durante octubre de 2026.\par}
+\end{table}
+
+El 13 de noviembre de 2026 se realizó una auditoría exploratoria en la que se recorrió el sistema con cada rol y se forzaron situaciones atípicas. Se encontraron siete fallos, entre ellos uno grave: un defecto registrado sin conexión que llegaba después de un visto bueno dado desde otro dispositivo dejaba avanzar el vehículo con un defecto abierto. También se hallaron llamados duplicados sin red, atenciones dobles de un mismo llamado y errores internos ante textos largos o peticiones simultáneas. Todos se corrigieron el 14 de noviembre: el defecto tardío retira el visto bueno y genera un llamado, los llamados usan control de concurrencia optimista y los textos se validan contra el catálogo. Las pruebas se ampliaron para cubrir cada caso.
+
+El 18 de noviembre de 2026 el prototipo se presentó ante la empresa, Renault-Sofasa, en la final del Transformation Day 2026, con una demostración en vivo. La dinámica se diseñó para que los asistentes recibieran una tarjeta física y una cuenta de operario, leyeran el QR con su propio teléfono y registraran los defectos que quisieran, mientras el equipo mostraba, desde las cuentas de inspector y de supervisor, cómo cada reporte llegaba a esas pantallas y al tablero. La demostración se preparó con una utilidad del sembrador que crea cuentas temporales, asigna las tarjetas físicas a los primeros vehículos del secuencial y deja limpia la bandeja de llamados.
+
+Finalmente, la evaluación económica se presenta en la Tabla~\ref{tab:costos}. La inversión del primer año incluye las tarjetas, los lectores 2D para los computadores de puesto, los buzones y guías, la nube y un margen de imprevistos; no incluye computadores ni celulares, porque ya existen en la planta, ni la mano de obra del equipo.
+
+\begin{table}[htbp]
+\caption{Evaluación económica de la solución}
+\label{tab:costos}
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.606\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.364\linewidth-2\tabcolsep\relax}@{}}
+\toprule
+\textbf{Concepto} & \textbf{Valor (millones de pesos)} \\
+\midrule
+Tarjetas reutilizables & 2,00 \\
+Lectores 2D para los puestos & 2,40 \\
+Buzones y guías & 1,00 \\
+Nube (Azure) y dominio, primer año & 3,13 \\
+Imprevistos & 0,54 \\
+\midrule
+\textbf{Inversión del primer año} & \textbf{9,10} \\
+Costo anual desde el segundo año & 3,30 \\
+Ganancia anual esperada declarada por la empresa & 34,00 \\
+Periodo de recuperación & menos de 4 meses \\
+\bottomrule
+\end{tabular}
+\par\vspace{4pt}{\footnotesize\raggedright Nota: elaboración propia con precios de proveedores locales y de Azure de octubre de 2026. La ganancia esperada es la cifra del planteamiento del reto.\par}
+\end{table}
+
+
+% =====================================================================
+\section{Discusión}
+Los resultados permiten contrastar la hipótesis en sus cuatro variables. En cuanto a la latencia del dato, el sistema pasa de un esquema en el que la información de la hoja llega al día siguiente a uno en el que cada evento está disponible en todas las pantallas en menos de un segundo. Este cambio no es solo cuantitativo: habilita reacciones dentro del mismo turno, como la alerta de repetición a los treinta minutos, que el papel no puede ofrecer.
+
+En cuanto al cumplimiento de reglas, el aporte central del proyecto es trasladar al software las invariantes que en la hoja dependían de la disciplina. Que quien recupera no pueda validar, que una base no dé su visto bueno con pendientes o que no se pueda certificar sin los 14 vistos buenos son condiciones verificadas por 160 pruebas de dominio. A diferencia de los antecedentes basados en captura automática \cite{segura2016}, \cite{sujova2026}, aquí el dato proviene de la inspección humana, y el diseño de la interacción, tocar la pieza y elegir el problema, resultó tan determinante como la tecnología de identificación.
+
+La auditoría del 13 de noviembre ofrece una lección metodológica: los siete fallos encontrados no aparecían en las pruebas automatizadas porque surgían de combinaciones de concurrencia y desconexión. El caso más grave, un defecto tardío que no bloqueaba el avance del vehículo, confirma que la operación sin conexión, recomendada por la literatura local-first \cite{kleppmann2019}, introduce problemas de consistencia que deben tratarse como reglas de negocio y no solo como sincronización técnica.
+
+En lo analítico, el umbral de Poisson redujo las alertas de <<más de lo normal>> de 40 a 14 en tres semanas de datos sintéticos, sin perder los patrones sembrados a propósito. Esta reducción es relevante porque un tablero que alarma con frecuencia pierde credibilidad. Sin embargo, la regla vigente evalúa cada turno de forma independiente; métodos como la CUSUM o el EWMA de Poisson \cite{lucas1985}, \cite{borror1998} detectarían antes los cambios pequeños y sostenidos, a condición de contar con un histórico real para calibrarlos.
+
+Entre las limitaciones se reconocen tres. Primera, los datos son sintéticos por confidencialidad, aunque calibrados con un secuencial real; el desempeño del tablero con datos de la planta está por comprobarse. Segunda, la demostración en vivo mostró la viabilidad de uso por personas externas, pero no constituye un piloto en condiciones de producción. Tercera, la evaluación económica depende de la ganancia esperada declarada por la empresa; en un escenario conservador que solo considere la diferencia de costo por vehículo, cerca de 520 pesos con la hoja frente a 70 con la tarjeta, sobre unas 48.000 hojas al año, el ahorro sería de unos 21,6 millones de pesos y la inversión se recuperaría en unos cinco meses, lo que mantiene la viabilidad.
+
+
+% =====================================================================
+\section{Conclusiones}
+\begin{itemize}
+    \item La caracterización de la etiqueta en papel mostró que su valor no está en la captura, sino en el cierre, la firma y el archivo, y permitió clasificar sus recuadros en cuatro tipos y su recorrido en nueve pasos, base de los requisitos del sistema.
+    \item Un modelo de dominio con el vehículo como raíz del agregado permite garantizar por diseño las reglas del documento, como la doble firma, el visto bueno condicionado y la certificación completa, en lugar de depender de la disciplina del personal.
+    \item El sistema implementado se encuentra desplegado en la nube con dominio propio, aplicación Android y tarjetas físicas programadas, y ofrece registro sin escribir, consulta de garantía con integridad verificable mediante SHA-256 y un tablero analítico con alertas estadísticas.
+    \item La validación confirma la hipótesis planteada: 264 pruebas automatizadas correctas, capacidad muy superior a la demanda estimada de la planta, latencia inferior a un segundo y una inversión de 9,1 millones de pesos en el primer año que se recupera en menos de cuatro meses frente al beneficio esperado.
+    \item La auditoría exploratoria evidenció que la operación sin conexión exige reglas de negocio específicas para los eventos tardíos; su corrección antes de la demostración fortaleció la confiabilidad del sistema.
+\end{itemize}
+
+
+% =====================================================================
+\section{Recomendaciones}
+\begin{itemize}
+    \item Ejecutar un piloto en una sola base durante dos a cuatro semanas, con las tarjetas ya programadas, para medir la adopción, el tiempo por registro y la calidad de los datos en condiciones reales de producción.
+    \item Integrar la carga del secuencial con el sistema de programación de la planta mediante la API existente, para eliminar la carga manual desde la hoja de cálculo.
+    \item Habilitar el ingreso con la cuenta corporativa para el personal de oficina y conservar usuario y contraseña por turno para el personal de línea.
+    \item Calibrar los umbrales del tablero con al menos tres meses de datos reales antes de usar sus alertas para tomar decisiones operativas.
+    \item Formalizar con el área jurídica el valor probatorio de la hoja digital, a la luz de la Ley 527 de 1999 y de la Ley 962 de 2005, y definir el plazo de conservación de los registros.
+\end{itemize}
+
+
+% =====================================================================
+\section{Trabajo Futuro}
+\begin{itemize}
+    \item Encadenar las huellas de las hojas certificadas cada día y firmar ese resumen diario con una clave custodiada en un almacén de secretos, para extender la integridad de la hoja individual a la bitácora completa \cite{schneier1999}.
+    \item Implementar las tareas programadas que quedaron diseñadas: exportación mensual a un almacenamiento inmutable, paso a archivo de los movimientos con más de dos años y marcado automático de tarjetas sin lectura.
+    \item Sustituir la regla de alarma por turno por gráficos CUSUM o EWMA de Poisson, y evaluar modelos de pronóstico de la producción del turno entrenados con el histórico real.
+    \item Digitalizar el archivo histórico de hojas en papel mediante reconocimiento de imágenes, conservando la imagen original como respaldo, para disponer de una serie histórica de calidad.
+    \item Exponer en la interfaz las funciones del supervisor que hoy existen solo en la API, como la anulación o reapertura de un defecto y el reemplazo de la tarjeta de un vehículo.
+\end{itemize}
+
+
+\newpage
+% =====================================================================
+% REFERENCIAS (sin numerar, formato IEEE vía BibTeX)
+% =====================================================================
+\renewcommand{\refname}{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\bibliographystyle{IEEEtran}
+\bibliography{referencias}
+
+% =====================================================================
+% ANEXOS
+% =====================================================================
+\newpage
+\begin{center}\textbf{ANEXOS}\end{center}
+\addcontentsline{toc}{section}{Anexos}
+
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\titleformat{\section}
+  {\centering\normalfont\bfseries}
+  {Anexo \thesection.}{0.6em}{}
+
+\section{Estructura del repositorio de código fuente}
+El código fuente se organiza en una solución .NET con cuatro proyectos de producción y dos de pruebas, y en una aplicación web con su proyecto de Android. La siguiente lista describe cada carpeta.
+
+\begin{itemize}
+    \item \textbf{src/Etiqueta.Dominio:} entidades, reglas de la hoja, turnos, huella de integridad y cálculos del tablero.
+    \item \textbf{src/Etiqueta.Infraestructura:} contexto de base de datos, migraciones, identidad, sesiones, eventos de auditoría y catálogos iniciales.
+    \item \textbf{src/Etiqueta.Api:} módulos de servicios HTTP, hub de tiempo real y archivos estáticos de la aplicación.
+    \item \textbf{src/Etiqueta.Sembrador:} generación de la historia sintética, del secuencial del día y de las cuentas para demostraciones.
+    \item \textbf{pruebas/:} pruebas de dominio y de integración con PostgreSQL en contenedor.
+    \item \textbf{web/:} aplicación React con sus pantallas por rol, escaneo, cola sin conexión, traducciones, pruebas de punta a punta y proyecto Android.
+    \item \textbf{infra/:} guiones de aprovisionamiento y publicación en Azure.
+\end{itemize}
+
+\section{Glosario de términos de la planta}
+\begin{itemize}
+    \item \textbf{Base:} cada una de las grandes áreas de la línea: Soldadura, Pintura y Ensamble.
+    \item \textbf{Base rodante:} puesto inicial de Soldadura donde se arma la carrocería y se cuelga la etiqueta.
+    \item \textbf{Cabina:} número que identifica a la carrocería durante el proceso.
+    \item \textbf{MADC:} puesta a disposición comercial, zona final donde se recuperan los pendientes antes de la entrega.
+    \item \textbf{PEV:} programación eléctrica del vehículo.
+    \item \textbf{PESD:} plan de evaluación estática y dinámica.
+    \item \textbf{Guaje:} inspección bajo el piso del vehículo.
+    \item \textbf{SANOP:} sistema de programación de la secuencia de producción.
+    \item \textbf{Secuencial:} orden de los vehículos que se fabricarán en el día, agrupados por lotes.
+    \item \textbf{Vo. Bo.:} visto bueno que da cada base o puesto de control cuando el vehículo está conforme.
+\end{itemize}
+
+\end{document}
