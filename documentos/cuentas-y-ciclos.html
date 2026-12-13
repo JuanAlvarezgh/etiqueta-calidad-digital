@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cuentas, ciclos y sellos</title>
+<style>
+  :root {
+    --negro: #000; --blanco: #fff; --g100: #f1f1f2; --g300: #d9d9d6; --g600: #6a6c72; --amarillo: #efdf00;
+    --verde: #1e7a4c; --rojo: #e60000; --ambar: #b26a00; --magenta: #c2185b;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--g100); color: var(--negro); font: 16px/1.45 "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { background: var(--negro); color: var(--blanco); }
+  .ancho { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  header .ancho { padding-top: 28px; padding-bottom: 40px; }
+  .marca { color: var(--amarillo); font-weight: 800; font-size: 14px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.05; margin: 6px 0 12px; }
+  header p { color: #cfd1d3; max-width: 760px; margin: 0; font-size: 17px; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+  nav a { color: var(--blanco); border: 1px solid #6a6c72; padding: 6px 12px; text-decoration: none; font-weight: 700; font-size: 14px; }
+  nav a:hover { border-color: var(--amarillo); }
+  main { margin-top: -18px; }
+  section { background: var(--blanco); padding: 26px 28px; margin-bottom: 16px; }
+  h2 { font-size: 26px; margin: 0 0 6px; }
+  h3 { font-size: 18px; margin: 22px 0 8px; }
+  .sub { color: var(--g600); margin: 0 0 18px; max-width: 820px; }
+  .nota { background: var(--g100); padding: 12px 14px; font-size: 15px; }
+  .aviso { border-left: 4px solid var(--amarillo); background: #fffbe0; padding: 12px 14px; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--g600); border-bottom: 2px solid var(--negro); padding: 8px 10px; }
+  td { border-bottom: 1px solid var(--g300); padding: 10px; vertical-align: top; }
+  tr.grupo td { background: var(--g100); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; padding: 7px 10px; }
+  code { font: 600 14px ui-monospace, "Cascadia Mono", Consolas, monospace; background: var(--g100); padding: 1px 5px; }
+  .tabla { overflow-x: auto; }
+  /* Sellos como en la hoja: redondo del recuperador, cuadrado del inspector */
+  .redondo, .cuadrado { display: inline-grid; place-items: center; font: 800 12px ui-monospace, Consolas, monospace; white-space: nowrap; }
+  .redondo { width: 44px; height: 44px; border: 2px solid var(--negro); border-radius: 50%; }
+  .cuadrado { border: 2px solid var(--negro); padding: 4px 7px; }
+  .firma { display: inline-block; border-bottom: 2px solid var(--negro); font-weight: 700; padding: 0 2px; }
+  .sin { color: var(--g600); }
+  /* Recorrido del carro */
+  .ruta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; counter-reset: paso; }
+  .etapa { border: 1px solid var(--g300); padding: 14px; position: relative; }
+  .etapa::before { counter-increment: paso; content: counter(paso); position: absolute; top: -1px; left: -1px; width: 30px; height: 30px; display: grid; place-items: center; background: var(--amarillo); font-weight: 800; }
+  .etapa h4 { margin: 0 0 6px 36px; font-size: 17px; min-height: 28px; }
+  .etapa .quien { font-size: 13px; color: var(--g600); margin-bottom: 6px; }
+  .etapa ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .etapa .sale { margin-top: 8px; font-size: 13px; font-weight: 700; }
+  .etapa .sale::before { content: "→ "; }
+  /* Ciclos de verificación */
+  .ciclo { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; margin: 10px 0 6px; }
+  .estado { border: 2px solid var(--negro); padding: 10px 12px; min-width: 150px; flex: 1 1 150px; }
+  .estado b { display: block; font-size: 15px; }
+  .estado span { font-size: 13px; color: var(--g600); }
+  .estado .sello { margin-top: 8px; }
+  .flecha { display: grid; place-items: center; padding: 0 6px; font-size: 22px; font-weight: 800; }
+  .estado.ok { border-color: var(--verde); }
+  .estado.ok b { color: var(--verde); }
+  .vuelta { border: 2px dashed var(--rojo); padding: 10px 12px; margin-top: 10px; font-size: 14px; }
+  .vuelta b { color: var(--rojo); }
+  .reglas { margin: 10px 0 0; padding-left: 20px; font-size: 15px; }
+  .reglas li { margin-bottom: 4px; }
+  .dos { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .caja { border: 1px solid var(--g300); padding: 14px; }
+  .caja h3 { margin-top: 0; }
+  footer { color: var(--g600); font-size: 13px; padding: 10px 0 40px; }
+  @media print { body { background: #fff; } header { color: #000; background: #fff; border-bottom: 3px solid #000; } header p, nav a { color: #000; } nav { display: none; } section { break-inside: avoid; padding: 14px 0; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="ancho">
+    <div class="marca">Etiqueta de garantía de calidad</div>
+    <h1>Cuentas, ciclos y sellos</h1>
+    <p>Quién entra con qué cuenta, por dónde pasa el carro y qué sello pone cada persona en cada verificación. Todo con los datos de prueba del sistema: nombres, cabinas y VIN son ficticios.</p>
+    <nav>
+      <a href="#cuentas">1 · Cuentas</a>
+      <a href="#ciclo">2 · Ciclo de trabajo</a>
+      <a href="#verificacion">3 · Ciclos de verificación</a>
+      <a href="#sellos">4 · Quién sella qué</a>
+      <a href="#roles">5 · Controles finales</a>
+      <a href="#probar">6 · Probar el ciclo completo</a>
+    </nav>
+  </div>
+</header>
+
+<main class="ancho">
+
+<section id="cuentas">
+  <h2>1 · Cuentas de prueba</h2>
+  <p class="sub">24 cuentas, una por persona. Cada persona tiene un solo rol y, por eso, un solo sello: quien recupera no valida.</p>
+  <p class="aviso">La contraseña de todas las cuentas de prueba está en <code>documentos/usuarios-prueba.md</code>. La genera el sembrador y no va en este documento.</p>
+  <div class="tabla">
+  <table>
+    <thead><tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Base · puesto</th><th>Sello o firma</th><th>Qué hace</th></tr></thead>
+    <tbody>
+      <tr class="grupo"><td colspan="6">Soldadura</td></tr>
+      <tr><td><code>atorres</code></td><td>A. Torres</td><td>alta en base rodante</td><td>Soldadura · base rodante</td><td><span class="firma">A. Torres</span><br><span class="sin">identificación SANOP, sola</span></td><td>Cuelga la tarjeta en el siguiente carro de la secuencia. Con eso la identificación SANOP queda en OK con su nombre.</td></tr>
+      <tr><td><code>jperez</code></td><td>J. Pérez</td><td>operario</td><td>Soldadura · puesto 3</td><td class="sin">sin sello</td><td>Reporta defectos desde el celular con el dibujo de piezas. El reporte espera a que el inspector lo confirme.</td></tr>
+      <tr><td><code>mcastro</code></td><td>M. Castro</td><td>inspector de calidad</td><td>Soldadura · punto 2 de 3</td><td><span class="cuadrado">OK MC</span></td><td>Confirma o descarta reportes, registra defectos, valida o rechaza recuperaciones y da el Vo. Bo. de soldadura.</td></tr>
+      <tr><td><code>rgomez</code></td><td>R. Gómez</td><td>recuperador</td><td>Soldadura</td><td><span class="redondo">R-S1</span></td><td>Escanea el carro y pone su sello cuando recupera el defecto.</td></tr>
+      <tr><td><code>nzapata</code></td><td>N. Zapata</td><td>recuperador</td><td>Soldadura</td><td><span class="redondo">R-S2</span></td><td>Igual que R. Gómez, en otro puesto de recuperación.</td></tr>
+      <tr class="grupo"><td colspan="6">Pintura</td></tr>
+      <tr><td><code>etorres</code></td><td>E. Torres</td><td>inspector de calidad</td><td>Pintura · puesto 1 de 2</td><td><span class="cuadrado">OK ET</span></td><td>Confirma que la tarjeta que volvió del stock es la del chasís, registra defectos, valida y da el Vo. Bo. de pintura.</td></tr>
+      <tr><td><code>cguiza</code></td><td>C. Güiza</td><td>recuperador</td><td>Pintura</td><td><span class="redondo">R-P1</span></td><td>Recupera los defectos de pintura.</td></tr>
+      <tr class="grupo"><td colspan="6">Ensamble</td></tr>
+      <tr><td><code>lmunoz</code></td><td>L. Muñoz</td><td>inspector de calidad</td><td>Ensamble · puesto 4 de 7</td><td><span class="cuadrado">OK LM</span></td><td>Registra defectos por sistema (no hay dibujo), valida y da el Vo. Bo. de ensamble.</td></tr>
+      <tr><td><code>apena</code></td><td>A. Peña</td><td>recuperador</td><td>Ensamble</td><td><span class="redondo">R-E3</span></td><td>Recupera los defectos de ensamble.</td></tr>
+      <tr class="grupo"><td colspan="6">Controles finales</td></tr>
+      <tr><td><code>jvargas</code></td><td>J. Vargas</td><td>controles finales</td><td>n.º de motor · llaves</td><td><span class="firma">OK · J. Vargas</span></td><td>En Ensamble: escanea la placa del motor y las dos llaves.</td></tr>
+      <tr><td><code>sruiz</code></td><td>S. Ruiz</td><td>controles finales</td><td>PEV</td><td><span class="firma">OK / NOK · S. Ruiz</span></td><td>Programación eléctrica: confirma el resultado del equipo.</td></tr>
+      <tr><td><code>ocardona</code></td><td>O. Cardona</td><td>controles finales</td><td>alineación</td><td><span class="firma">OK / NOK · O. Cardona</span></td><td>Confirma la medición de alineación.</td></tr>
+      <tr><td><code>hrestrepo</code></td><td>H. Restrepo</td><td>controles finales</td><td>banco de rodaje</td><td><span class="firma">OK / NOK · H. Restrepo</span></td><td>Frenado, velocímetro y ABS del banco.</td></tr>
+      <tr><td><code>mibanez</code></td><td>M. Ibáñez</td><td>controles finales</td><td>pista de prueba</td><td><span class="firma">OK / NOK · M. Ibáñez</span></td><td>Vo. Bo. de pista, o NOK con la anomalía (ruido, vibración, dirección, frenos).</td></tr>
+      <tr><td><code>fpatino</code></td><td>F. Patiño</td><td>controles finales</td><td>guaje</td><td><span class="firma">OK / NOK · F. Patiño</span></td><td>Inspección bajo piso: fugas, cableado o tubería suelta.</td></tr>
+      <tr><td><code>yosorio</code></td><td>Y. Osorio</td><td>controles finales</td><td>PESD</td><td><span class="firma">OK / NOK · Y. Osorio</span></td><td>Evaluación estática y dinámica.</td></tr>
+      <tr><td><code>kmontoya</code></td><td>K. Montoya</td><td>controles finales</td><td>planes de vigilancia</td><td><span class="firma">OK / NOK · K. Montoya</span></td><td>Los chequeos que calidad tenga activos.</td></tr>
+      <tr><td><code>dmesa</code></td><td>D. Mesa</td><td>controles finales · relevo</td><td>sin puesto fijo</td><td><span class="firma">OK / NOK · D. Mesa</span></td><td>Cubre descansos y ausencias en cualquier puesto: elige el puesto en la tableta.</td></tr>
+      <tr class="grupo"><td colspan="6">MADC y entrega</td></tr>
+      <tr><td><code>lrios</code></td><td>L. Ríos</td><td>recuperador MADC</td><td>MADC</td><td><span class="redondo">R-M</span><br><span class="sin">«sello entregas»</span></td><td>Llena la ficha de validación de retoques por sistema: tres chequeos, piezas intervenidas y su sello.</td></tr>
+      <tr><td><code>parango</code></td><td>P. Arango</td><td>inspector de calidad</td><td>MADC</td><td><span class="cuadrado">OK PA</span><br><span class="sin">«sello inspect»</span></td><td>Valida los retoques de la ficha y da el Vo. Bo. de MADC.</td></tr>
+      <tr><td><code>svelez</code></td><td>S. Vélez</td><td>pagador final · Calidad MADC</td><td>MADC</td><td><span class="firma">certifica · S. Vélez</span><br><span class="sin">con su contraseña</span></td><td>Hace el chequeo de entrega y certifica el carro: la hoja queda sellada con su huella y la tarjeta vuelve al buzón.</td></tr>
+      <tr class="grupo"><td colspan="6">Supervisión, garantía y TI</td></tr>
+      <tr><td><code>supervision.turno</code></td><td>Supervisión de turno</td><td>supervisor</td><td>toda la planta</td><td class="sin">sin sello</td><td>Tablero en vivo, llamados, anular o reabrir defectos, reemplazar una tarjeta dañada y el recorrido de prueba.</td></tr>
+      <tr><td><code>cmejia</code></td><td>C. Mejía</td><td>garantía</td><td>—</td><td class="sin">sin sello</td><td>Busca la hoja de un carro por VIN, cabina u orden y comprueba que no fue alterada.</td></tr>
+      <tr><td><code>admin.ti</code></td><td>Administración TI</td><td>administrador</td><td>—</td><td class="sin">sin sello</td><td>Personas, sesiones abiertas (por aparato) y listas de calidad.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="ciclo">
+  <h2>2 · Ciclo de trabajo: el recorrido del carro</h2>
+  <p class="sub">El carro avanza solo cuando se cumple lo que pide cada etapa. La tarjeta viaja con él y cada escaneo dice dónde está.</p>
+  <div class="ruta">
+    <div class="etapa">
+      <h4>Base rodante</h4>
+      <div class="quien">atorres</div>
+      <ul><li>Escanea una tarjeta libre del buzón.</li><li>El sistema la asigna al siguiente carro de la secuencia SANOP.</li><li>Identificación SANOP: OK automático.</li></ul>
+      <div class="sale">el carro entra a Soldadura al primer escaneo</div>
+    </div>
+    <div class="etapa">
+      <h4>Soldadura</h4>
+      <div class="quien">jperez · mcastro · rgomez · nzapata</div>
+      <ul><li>Defectos en el dibujo de piezas (pieza y celda).</li><li>Ciclo de verificación del defecto (sección 3).</li><li>Vo. Bo. de soldadura, solo sin defectos abiertos.</li></ul>
+      <div class="sale">stock de pintura: la tarjeta se retira antes de cataforesis</div>
+    </div>
+    <div class="etapa">
+      <h4>Pintura</h4>
+      <div class="quien">etorres · cguiza</div>
+      <ul><li>La tarjeta vuelve del stock: el inspector confirma que es la del chasís.</li><li>Defectos en el dibujo y su verificación.</li><li>Vo. Bo. de pintura.</li></ul>
+      <div class="sale">Ensamble</div>
+    </div>
+    <div class="etapa">
+      <h4>Ensamble</h4>
+      <div class="quien">lmunoz · apena · jvargas (motor y llaves)</div>
+      <ul><li>Defectos por sistema y su verificación.</li><li>N.º de motor: se escanea la placa.</li><li>Llaves: se escanean las dos.</li><li>Vo. Bo. de ensamble.</li></ul>
+      <div class="sale">controles finales</div>
+    </div>
+    <div class="etapa">
+      <h4>Controles finales</h4>
+      <div class="quien">una persona por puesto, en serie</div>
+      <ul><li>PEV, alineación y banco de rodaje: resultado de máquina que se confirma.</li><li>Pista, guaje y PESD: Vo. Bo.</li><li>Planes de vigilancia: lista de chequeo.</li><li>Cada uno en OK o NOK con su anomalía.</li></ul>
+      <div class="sale">MADC, cuando los 7 están registrados</div>
+    </div>
+    <div class="etapa">
+      <h4>MADC</h4>
+      <div class="quien">lrios · parango</div>
+      <ul><li>Cada NOK de control llega como pendiente a un sistema de la ficha.</li><li>Ficha de validación de retoques.</li><li>Vo. Bo. de MADC, solo sin nada abierto.</li></ul>
+      <div class="sale">pagador final</div>
+    </div>
+    <div class="etapa">
+      <h4>Pagador final</h4>
+      <div class="quien">svelez</div>
+      <ul><li>Chequeo de entrega: batería, 2 llaves, encendedor y documentos, aspecto general.</li><li>Exige los 14 recuadros con Vo. Bo. y cero pendientes.</li><li>Firma con su contraseña.</li></ul>
+      <div class="sale">certificado · tarjeta al buzón</div>
+    </div>
+    <div class="etapa">
+      <h4>Garantía</h4>
+      <div class="quien">cmejia · supervisión · pagador</div>
+      <ul><li>Busca por VIN, cabina u orden.</li><li>Ve la etiqueta virtual y la línea de tiempo.</li><li>«Registro íntegro»: la huella SHA-256 se recalcula y coincide.</li></ul>
+      <div class="sale">consulta, años después</div>
+    </div>
+  </div>
+  <h3>Los 14 recuadros de la hoja</h3>
+  <div class="tabla">
+  <table>
+    <thead><tr><th>Recuadro</th><th>Tipo</th><th>Quién lo llena</th><th>Cómo</th></tr></thead>
+    <tbody>
+      <tr><td>Soldadura · Pintura · Ensamble</td><td>defectos + Vo. Bo.</td><td>inspector de cada base</td><td>Solo OK, y solo cuando no quedan defectos de la base sin recuperar o sin validar.</td></tr>
+      <tr><td>Identificación SANOP</td><td>dato</td><td>automático</td><td>OK al colgar la tarjeta, con el nombre de quien la colgó.</td></tr>
+      <tr><td>N.º de motor · llaves</td><td>dato</td><td>jvargas</td><td>Se escanea la placa del motor y las dos llaves.</td></tr>
+      <tr><td>PEV · alineación · banco de rodaje</td><td>resultado de máquina</td><td>sruiz · ocardona · hrestrepo</td><td>Hoy es un tiquete pegado. Aquí el resultado llega del equipo y se confirma.</td></tr>
+      <tr><td>Pista · guaje · PESD</td><td>Vo. Bo.</td><td>mibanez · fpatino · yosorio</td><td>OK, o NOK con la anomalía de la lista.</td></tr>
+      <tr><td>Planes de vigilancia</td><td>lista de chequeo</td><td>kmontoya</td><td>Chequeos que calidad activa por un tiempo.</td></tr>
+      <tr><td>MADC</td><td>Vo. Bo.</td><td>inspector MADC</td><td>Solo OK, y solo sin defectos abiertos en todo el carro.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="verificacion">
+  <h2>3 · Ciclos de verificación</h2>
+  <p class="sub">Cada defecto lleva dos sellos de dos personas distintas: el redondo de quien lo recupera y el cuadrado de quien lo valida. Así está en la hoja de papel y así lo exige el sistema.</p>
+
+  <h3>3.1 · Defecto en Soldadura, Pintura o Ensamble</h3>
+  <div class="ciclo">
+    <div class="estado"><b>Reportado</b><span>el operario lo marca en el dibujo</span></div>
+    <div class="flecha">→</div>
+    <div class="estado"><b>Pendiente</b><span>el inspector lo confirma, o lo registra él directo</span></div>
+    <div class="flecha">→</div>
+    <div class="estado"><b>Recuperado</b><span>el recuperador escanea el carro y sella</span><div class="sello"><span class="redondo">R-S1</span></div></div>
+    <div class="flecha">→</div>
+    <div class="estado ok"><b>Validado</b><span>el inspector revisa y pone OK</span><div class="sello"><span class="cuadrado">OK MC</span></div></div>
+  </div>
+  <div class="vuelta"><b>NOK del inspector:</b> si la recuperación no pasa («quedó igual», «quedó mal recuperado», «dañó alrededor»), se quita el sello redondo y el defecto vuelve a <b>pendiente</b> para el recuperador.</div>
+  <ul class="reglas">
+    <li>El recuperador solo sella si escaneó ese carro en los últimos 30 minutos: evita cerrar defectos en lote sin estar en el carro.</li>
+    <li>Puede deshacer su sello durante 60 segundos.</li>
+    <li>Valida el inspector de la base donde está el carro.</li>
+    <li><b>En el celular</b>, validar (OK) y marcar NOK piden «¿Seguro?» y el botón se habilita a los 3 segundos. Un toque de más no alcanza a firmar. En el PC, con mouse, va directo.</li>
+    <li>Supervisión puede <b>anular</b> un defecto (escaneo erróneo, duplicado, carro equivocado, cierre sin retoque) o <b>reabrirlo</b>, siempre con motivo.</li>
+  </ul>
+
+  <h3>3.2 · Vo. Bo. de la base</h3>
+  <div class="ciclo">
+    <div class="estado"><b>Defectos de la base</b><span>todos validados o anulados</span></div>
+    <div class="flecha">→</div>
+    <div class="estado ok"><b>Vo. Bo.</b><span>inspector de la base, solo OK</span><div class="sello"><span class="firma">Vo. Bo. soldadura · M. Castro · hora</span></div></div>
+    <div class="flecha">→</div>
+    <div class="estado"><b>Siguiente etapa</b><span>stock de pintura, Ensamble o controles</span></div>
+  </div>
+  <ul class="reglas"><li>En Pintura además debe estar confirmada la tarjeta contra el chasís.</li></ul>
+
+  <h3>3.3 · Controles finales y su NOK</h3>
+  <div class="ciclo">
+    <div class="estado"><b>Control</b><span>PEV, alineación, rodaje, pista, guaje, PESD o vigilancia</span></div>
+    <div class="flecha">→</div>
+    <div class="estado ok"><b>OK</b><span>queda con nombre y hora</span><div class="sello"><span class="firma">OK · S. Ruiz</span></div></div>
+  </div>
+  <div class="vuelta"><b>NOK:</b> se registra con la anomalía y crea un pendiente en la ficha MADC, en el sistema que corresponde. Por ejemplo: PEV → eléctricos; alineación → trenes delantero y trasero; banco de rodaje con ABS o frenado → frenos; velocímetro → tablero de bordo; pista con ruido o vibración → ruidos; dirección → volante; guaje con fuga → motor y caja; cableado suelto → cableados. El control no se repite: se resuelve en MADC.</div>
+
+  <h3>3.4 · Ficha de validación de retoques (MADC)</h3>
+  <div class="ciclo">
+    <div class="estado"><b>Pendiente en un sistema</b><span>viene de un NOK de control o de MADC</span></div>
+    <div class="flecha">→</div>
+    <div class="estado"><b>Ficha</b><span>retoque hecho, control realizado, sin daños alrededor + piezas intervenidas</span><div class="sello"><span class="redondo">R-M</span> <span class="sin">sello entregas</span></div></div>
+    <div class="flecha">→</div>
+    <div class="estado ok"><b>Validado</b><span>inspector MADC</span><div class="sello"><span class="cuadrado">OK PA</span> <span class="sin">sello inspect</span></div></div>
+    <div class="flecha">→</div>
+    <div class="estado ok"><b>Vo. Bo. MADC</b><span>solo sin nada abierto</span></div>
+  </div>
+  <ul class="reglas"><li>La ficha calcula la carga de batería según los días que lleva el carro en planta: menos de 7 días, 1 minuto; hasta 30, 30 minutos; hasta 90, 8 horas; más, cambio de batería.</li></ul>
+
+  <h3>3.5 · Certificación y garantía</h3>
+  <div class="ciclo">
+    <div class="estado"><b>14 recuadros con Vo. Bo.</b><span>y cero pendientes</span></div>
+    <div class="flecha">→</div>
+    <div class="estado"><b>Chequeo de entrega</b><span>los 4 puntos de la hoja</span></div>
+    <div class="flecha">→</div>
+    <div class="estado ok"><b>Certificado</b><span>el pagador firma con su contraseña</span><div class="sello"><span class="firma">certificado · S. Vélez</span></div></div>
+    <div class="flecha">→</div>
+    <div class="estado"><b>Huella SHA-256</b><span>garantía comprueba que nada cambió</span></div>
+  </div>
+</section>
+
+<section id="sellos">
+  <h2>4 · Quién sella qué</h2>
+  <p class="sub">El sello sale de la sesión: nadie lo escribe a mano. Cada acción queda en el registro con quién, a qué hora y desde qué aparato.</p>
+  <div class="dos">
+    <div class="caja">
+      <h3>Sello redondo · recuperación</h3>
+      <p>Lleva el puesto del recuperador. Va en la columna «entregas» de la ficha.</p>
+      <p><span class="redondo">R-S1</span> <span class="redondo">R-S2</span> <span class="redondo">R-P1</span> <span class="redondo">R-E3</span> <span class="redondo">R-M</span></p>
+    </div>
+    <div class="caja">
+      <h3>Sello cuadrado · validación</h3>
+      <p>«OK» más las iniciales del inspector. Va en la columna «inspect» de la ficha.</p>
+      <p><span class="cuadrado">OK MC</span> <span class="cuadrado">OK ET</span> <span class="cuadrado">OK LM</span> <span class="cuadrado">OK PA</span></p>
+    </div>
+    <div class="caja">
+      <h3>Firma con nombre y hora</h3>
+      <p>Vo. Bo. de cada base y de MADC, los datos del carro, los controles finales (OK o NOK) y la identificación SANOP.</p>
+    </div>
+    <div class="caja">
+      <h3>Firma con contraseña</h3>
+      <p>Solo la certificación del pagador final: se vuelve a pedir la contraseña en ese momento, aunque la sesión esté abierta.</p>
+    </div>
+  </div>
+</section>
+
+<section id="roles">
+  <h2>5 · Controles finales: una cuenta por puesto</h2>
+  <p class="sub">La guía <code>/demo</code> solo recorre Soldadura; por eso ahí no aparecen llaves, alineación y los demás. Todo eso es de controles finales, y cada puesto tiene su persona.</p>
+  <div class="tabla">
+  <table>
+    <thead><tr><th>Puesto</th><th>Recuadro de la hoja</th><th>Cuenta</th><th>Qué registra</th></tr></thead>
+    <tbody>
+      <tr><td>n.º de motor · llaves</td><td>cabecera · reverso</td><td><code>jvargas</code></td><td>Placa del motor y las dos llaves, mientras el carro está en Ensamble.</td></tr>
+      <tr><td>1 · PEV</td><td>frente</td><td><code>sruiz</code></td><td>Resultado del equipo de programación eléctrica.</td></tr>
+      <tr><td>2 · alineación</td><td>frente</td><td><code>ocardona</code></td><td>Convergencia, caída y volante centrado.</td></tr>
+      <tr><td>3 · banco de rodaje</td><td>frente</td><td><code>hrestrepo</code></td><td>Frenado delantero y trasero, velocímetro y ABS.</td></tr>
+      <tr><td>4 · pista de prueba</td><td>reverso</td><td><code>mibanez</code></td><td>Vo. Bo. o NOK con la anomalía.</td></tr>
+      <tr><td>5 · guaje</td><td>reverso</td><td><code>fpatino</code></td><td>Vo. Bo. o NOK con la anomalía.</td></tr>
+      <tr><td>6 · PESD</td><td>reverso</td><td><code>yosorio</code></td><td>Vo. Bo. o NOK con la anomalía.</td></tr>
+      <tr><td>planes de vigilancia</td><td>reverso</td><td><code>kmontoya</code></td><td>Cada plan activo en OK o NOK.</td></tr>
+      <tr><td>cualquiera</td><td>—</td><td><code>dmesa</code></td><td>Relevo: cubre descansos y ausencias.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul class="reglas">
+    <li>Todas son del mismo rol, controles finales, y cada recuadro queda firmado con el nombre de quien lo registró.</li>
+    <li><b>La tableta manda.</b> En una tableta nueva, al entrar se abre el puesto de la persona sin preguntar, y la tableta lo recuerda. Si la tableta ya recuerda un puesto, se respeta aunque entre otra persona: la lista lo marca en amarillo y el QR de una tarjeta abre directo ese puesto. Así funcionan la rotación y el relevo. Con «‹ puestos» se cambia de puesto.</li>
+    <li>El sistema no impide registrar otro puesto, porque en la planta se rota. Lo que sí queda es quién firmó cada recuadro.</li>
+  </ul>
+  <p class="nota">Revisado contra el código: el carro solo pasa a MADC cuando los 7 controles finales están registrados, y el pagador no puede certificar si falta el Vo. Bo. de cualquiera de los 14 recuadros. La historia de prueba también quedó firmada por la persona de cada puesto.</p>
+</section>
+
+<section id="probar">
+  <h2>6 · Probar el ciclo completo, de base rodante a garantía</h2>
+  <p class="sub">En el PC sirve una ventana de incógnito por persona, o salir y entrar con la siguiente. En el celular, la app de Android. Con <code>dmesa</code>, el relevo, se pueden hacer todos los controles desde una sola ventana, eligiendo el puesto.</p>
+  <div class="tabla">
+  <table>
+    <thead><tr><th>#</th><th>Cuenta</th><th>Pantalla</th><th>Qué hacer</th><th>Qué debe pasar</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>atorres</code></td><td>preparar el turno</td><td>«escanear tarjeta libre» y escribir una tarjeta del buzón (la guía <code>/demo</code> sugiere una).</td><td>«T-0000 → cabina 00000». SANOP en OK.</td></tr>
+      <tr><td>2</td><td><code>mcastro</code></td><td>inspección · soldadura</td><td>Escanear la tarjeta, «registrar defecto», pieza, celda y problema.</td><td>El carro aparece en la cola del recuperador.</td></tr>
+      <tr><td>3</td><td><code>rgomez</code> (celular)</td><td>cola de recuperación</td><td>Abrir la cabina, escanear la tarjeta, «recuperado: poner mi sello».</td><td>Sello <span class="redondo">R-S1</span>. En el PC del inspector aparece «OK · sellar».</td></tr>
+      <tr><td>4</td><td><code>mcastro</code></td><td>el carro</td><td>«OK · sellar» (en celular: «¿Seguro?» y 3 s). Luego «dar Vo. Bo. de soldadura».</td><td>Sello <span class="cuadrado">OK MC</span>. El carro va al stock de pintura.</td></tr>
+      <tr><td>5</td><td><code>etorres</code></td><td>inspección · pintura</td><td>Escanear la tarjeta, «coincide», y «dar Vo. Bo. de pintura» (o registrar un defecto y repetir 3 y 4 con <code>cguiza</code>).</td><td>El carro pasa a Ensamble.</td></tr>
+      <tr><td>6</td><td><code>jvargas</code></td><td>controles · n.º de motor y llaves</td><td>Se abre su puesto (n.º de motor). Escanear la tarjeta, «simular lectura» y «registrar». Luego «‹ puestos», «llaves» y repetir.</td><td>Motor y llaves en OK, firmados por J. Vargas.</td></tr>
+      <tr><td>7</td><td><code>lmunoz</code></td><td>inspección · ensamble</td><td>Escanear la tarjeta y «dar Vo. Bo. de ensamble».</td><td>El carro pasa a controles finales.</td></tr>
+      <tr><td>8</td><td><code>sruiz</code>, <code>ocardona</code>, <code>hrestrepo</code>, <code>mibanez</code>, <code>fpatino</code>, <code>yosorio</code>, <code>kmontoya</code></td><td>controles · su puesto</td><td>Cada uno en su ventana de incógnito: escanear la tarjeta. PEV, alineación y rodaje: «confirmar OK». Pista, guaje y PESD: OK y «dar Vo. Bo.». Vigilancia: OK en cada plan y «registrar». Para ver el ciclo del NOK, marque NOK en alguno.</td><td>Cada recuadro con el nombre de su persona. Con los 7 registrados, el carro pasa a MADC; un NOK deja un pendiente en la ficha.</td></tr>
+      <tr><td>9</td><td><code>lrios</code></td><td>ficha de validación</td><td>Si hubo NOK: elegir el sistema, marcar los tres chequeos y sellar.</td><td>Sello <span class="redondo">R-M</span> en «entregas».</td></tr>
+      <tr><td>10</td><td><code>parango</code></td><td>inspección · MADC</td><td>Validar lo de la ficha con «OK · sellar» y «dar Vo. Bo. de MADC».</td><td>Sello <span class="cuadrado">OK PA</span> en «inspect».</td></tr>
+      <tr><td>11</td><td><code>svelez</code></td><td>pagador</td><td>Marcar los 4 puntos del chequeo, «certificar», escribir la contraseña y «firmar y certificar».</td><td>«cabina certificada». La tarjeta vuelve al buzón.</td></tr>
+      <tr><td>12</td><td><code>cmejia</code></td><td>garantía</td><td>Buscar la cabina.</td><td>«Registro íntegro» y la hoja completa con todos los sellos.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="nota">Mientras tanto, <code>supervision.turno</code> en <code>/demo</code> muestra cada acción en vivo con quién la hizo y desde qué aparato. El tablero del supervisor se actualiza solo.</p>
+</section>
+
+<footer>Generado a partir del código del proyecto (roles, reglas del dominio y cuentas del sembrador), 19 de octubre de 2026. Modelos de la planta de Envigado en 2026: Logan, Sandero, Stepway, Duster y Kwid.</footer>
+</main>
+</body>
+</html>

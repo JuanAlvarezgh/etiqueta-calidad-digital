@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo en la compilación de depuración: deja hablar con la API del PC por http://localhost (adb reverse),
+     para probar en el emulador sin que las claves de prueba salgan por internet. La de producción es solo HTTPS. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:networkSecurityConfig="@xml/red_pruebas" />
+</manifest>

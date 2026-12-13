@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/pruebas/">
+    <Project Path="pruebas/Etiqueta.Api.Pruebas/Etiqueta.Api.Pruebas.csproj" />
+    <Project Path="pruebas/Etiqueta.Dominio.Pruebas/Etiqueta.Dominio.Pruebas.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Etiqueta.Api/Etiqueta.Api.csproj" />
+    <Project Path="src/Etiqueta.Dominio/Etiqueta.Dominio.csproj" />
+    <Project Path="src/Etiqueta.Infraestructura/Etiqueta.Infraestructura.csproj" />
+    <Project Path="src/Etiqueta.Sembrador/Etiqueta.Sembrador.csproj" />
+  </Folder>
+</Solution>

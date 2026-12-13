@@ -1,0 +1,136 @@
+@import "@fontsource-variable/manrope";
+@import "tailwindcss";
+
+/* Guía visual adaptada a la planta: cuadrado, alto contraste, amarillo solo para el foco
+   y color únicamente para estados (ISA-101). Nunca menos de 16 px en planta. */
+@theme {
+  --font-sans: "Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-negro: #000;
+  --color-blanco: #fff;
+  --color-g50: #f4f4f4;
+  --color-g100: #f1f1f2;
+  --color-g300: #d9d9d6;
+  --color-g400: #cfd1d3;
+  --color-g600: #6a6c72;
+  --color-g900: #252626;
+  --color-amarillo: #efdf00;
+  --color-rojo: #e60000;
+  --color-verde: #1e7a4c;
+  --color-ambar: #b26a00;
+  --color-azul: #1779c4;
+  --color-magenta: #c2185b;
+  /* Tablero del supervisor, en claro como el resto de la app. Datos en gris, lo que importa en negro y el
+     amarillo solo de fondo (como texto no se lee sobre blanco); rojo y verde solo para estados, siempre con
+     icono y texto (validado: rojo y verde se confunden con deuteranopía, por eso nunca van solos). */
+  --color-t-fondo: #fff;
+  --color-t-tarjeta: #fff;
+  --color-t-borde: #e1e2e4;
+  --color-t-texto: #111214;
+  --color-t-texto2: #5f6168;
+  --color-t-barra: #8f9298;
+  --color-t-pista: #f0f1f2;
+  --color-t-rojo: #c40000;
+  --color-t-verde: #1e7a4c;
+  --radius-*: initial;
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-blanco text-negro antialiased;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  button, select, input { font: inherit; color: inherit; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-amarillo); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-13 items-center justify-center gap-2.5 border border-negro bg-blanco px-4.5 py-3 text-base font-bold;
+  }
+  .btn-prim { @apply bg-negro text-blanco; }
+  .btn-acento { @apply border-amarillo bg-amarillo text-negro; }
+  .btn-peligro { @apply border-rojo bg-rojo text-blanco; }
+  .btn-ok { @apply border-verde bg-verde text-blanco; }
+  .btn-grande { @apply min-h-18 text-[19px]; }
+  .btn:disabled { @apply cursor-not-allowed opacity-35; }
+  /* Respuesta al tocar: mientras el servidor contesta, el botón no se apaga; lleva una barra amarilla que corre. */
+  .btn[aria-busy="true"] { @apply relative cursor-progress overflow-hidden opacity-100; }
+  .btn[aria-busy="true"]::after { content: ""; position: absolute; left: 0; bottom: 0; height: 5px; width: 40%; background: var(--color-amarillo); animation: ocupado 0.9s linear infinite; }
+  .campo { @apply min-h-13 w-full border border-negro bg-blanco p-3; }
+  .caja { @apply border border-g300 p-3.5; }
+  .caja-gris { @apply border-g100 bg-g100; }
+  .caja-ok { @apply border-verde bg-[#eaf4ee]; }
+  .caja-alerta { @apply border-rojo bg-[#fdebeb]; }
+  .caja-aviso { @apply border-ambar bg-[#fbf1e1]; }
+  .fila-error { @apply bg-[#fdebeb]; }
+  .chip { @apply inline-flex items-center gap-1 whitespace-nowrap border border-current px-2 py-1 text-xs font-extrabold; }
+  .titulo { @apply text-2xl leading-[1.05] font-extrabold; }
+  .apagado { @apply text-sm text-g600; }
+  /* Filtros del tablero: el elegido en amarillo con letra negra. */
+  .filtro { @apply inline-flex min-h-12 items-center gap-1.5 border border-g400 bg-blanco px-3 text-[13px] font-bold text-g900; }
+  .filtro:hover { @apply border-negro; }
+  .filtro[aria-pressed="true"] { @apply border-negro bg-amarillo text-negro; }
+}
+
+/* Códigos que se copian de la etiqueta física (cabina, tarjeta, VIN, sello): letra de ancho fijo. */
+@layer components {
+  .codigo { font-family: ui-monospace, "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; letter-spacing: 0; }
+}
+
+/* Modo «noche de línea»: el mismo orden y los mismos estados sobre fondo oscuro. Lo elige la persona; nunca
+   cambia solo. Se invierten blanco y negro, los grises se oscurecen y los estados se aclaran para que se lean. */
+:root[data-tema="noche"] {
+  color-scheme: dark;
+  --color-blanco: #121415;
+  --color-negro: #f4f4ef;
+  --color-g50: #1c1f21;
+  --color-g100: #1f2224;
+  --color-g300: #34383b;
+  --color-g400: #4a4e52;
+  --color-g600: #a3a7ab;
+  --color-g900: #e6e7e3;
+  --color-amarillo: #ffe500;
+  --color-rojo: #ff5a5f;
+  --color-verde: #3ccf8e;
+  --color-ambar: #f0b44c;
+  --color-azul: #5aa9ff;
+  --color-t-fondo: #121415;
+  --color-t-tarjeta: #181b1d;
+  --color-t-borde: #2e3235;
+  --color-t-texto: #f4f4ef;
+  --color-t-texto2: #a3a7ab;
+  --color-t-barra: #7d8287;
+  --color-t-pista: #24282b;
+  --color-t-rojo: #ff5a5f;
+  --color-t-verde: #3ccf8e;
+}
+
+/* Sobre amarillo y sobre los estados la letra sigue oscura. */
+:root[data-tema="noche"] .btn-acento, :root[data-tema="noche"] .filtro[aria-pressed="true"] { color: #121415; }
+:root[data-tema="noche"] .caja-ok { background: #12301f; }
+:root[data-tema="noche"] .caja-alerta { background: #3a1719; }
+:root[data-tema="noche"] .caja-aviso { background: #33270f; }
+:root[data-tema="noche"] .fila-error { background: #3a1719; }
+
+@keyframes ocupado { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .btn[aria-busy="true"]::after { animation: none; width: 100%; } }
+
+/* Una acción recién llegada se enciende en amarillo y se apaga: se nota sin distraer. */
+@keyframes recien-llegado { from { background-color: #efdf00; } to { background-color: transparent; } }
+
+/* Impresión de la etiqueta virtual: A4, una cara por página, sin nada de la app. */
+@media print {
+  @page { size: A4; margin: 8mm; }
+  body { background: #fff; }
+  .no-imprimir { display: none !important; }
+  .hoja-pagina { break-after: page; }
+  .hoja-pagina:last-child { break-after: auto; }
+  .hoja { gap: 0 !important; }
+  /* El resumen del turno sale solo, sin la cabecera del tablero alrededor. */
+  body:has(.resumen-imprimible) main { padding: 0; }
+  .resumen-imprimible { padding: 0 !important; border: 0 !important; }
+}

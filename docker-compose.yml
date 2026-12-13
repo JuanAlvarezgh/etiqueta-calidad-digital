@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: etiqueta
+      POSTGRES_USER: etiqueta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-solo_desarrollo}
+    ports: ["5432:5432"]
+    volumes: ["datos_pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U etiqueta -d etiqueta"]
+      interval: 5s
+      retries: 10
+volumes:
+  datos_pg:

@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.etiquetacalidad.app",
+      "sha256_cert_fingerprints": ["8C:24:E4:5C:67:79:72:31:EE:28:FC:FC:4F:75:67:B6:A6:4F:DA:DA:85:38:A3:20:F5:0A:D7:E1:1A:C3:09:07"]
+    }
+  }
+]
